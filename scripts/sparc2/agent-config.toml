@@ -6,12 +6,12 @@ description = "An autonomous agent for code analysis and modification"
 default_flow = "analyze_and_modify"
 
 [providers]
-  [providers.openai]
-  type = "openai"
-  api_key_env = "OPENAI_API_KEY"
-  default_model = "gpt-4o"
-  
   [providers.openrouter]
+  type = "openrouter"
+  api_key_env = "OPENROUTER_API_KEY"
+  default_model = "openai/gpt-4o"
+  
+  [providers.openrouter_instruct]
   type = "openrouter"
   api_key_env = "OPENROUTER_API_KEY"
   default_model = "openai/o3-mini-high"
@@ -36,8 +36,8 @@ default_flow = "analyze_and_modify"
     """
     
     [flows.analyze_and_modify.steps.plan]
-    provider = "openai"
-    model = "${providers.openai.default_model}"
+    provider = "openrouter"
+    model = "${providers.openrouter.default_model}"
     description = "Plan modifications based on analysis"
     system_prompt = """
     You are a software architect. Based on the code analysis, create a plan for modifications that will address the identified issues.
@@ -51,9 +51,10 @@ default_flow = "analyze_and_modify"
     """
     
     [flows.analyze_and_modify.steps.modify]
-    provider = "openai"
-    use_assistant = true
-    assistant_instructions = """
+    provider = "openrouter"
+    model = "${providers.openrouter_instruct.default_model}"
+    description = "Implement the planned modifications to the code"
+    system_prompt = """
     You are a code modification expert. Implement the planned modifications to the code.
     
     Follow these guidelines:
@@ -64,4 +65,3 @@ default_flow = "analyze_and_modify"
     
     Provide the modified code and an explanation of the changes made.
     """
-    tools = ["code_analysis", "code_execution"]

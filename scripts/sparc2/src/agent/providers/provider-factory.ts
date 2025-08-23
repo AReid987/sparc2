@@ -7,6 +7,7 @@ import { LLMProvider } from "../types.ts";
 import { MockProvider, MockProviderOptions } from "./mock-provider.ts";
 import { OpenAIProvider, OpenAIProviderOptions } from "./openai-provider.ts";
 import { OpenRouterProvider, OpenRouterProviderOptions } from "./openrouter-provider.ts";
+import { DeepSeekProvider, DeepSeekProviderOptions } from "./deepseek-provider.ts";
 
 /**
  * Provider factory
@@ -26,6 +27,9 @@ export class ProviderFactory {
 
       case "openrouter":
         return new OpenRouterProvider(options as OpenRouterProviderOptions);
+
+      case "deepseek":
+        return new DeepSeekProvider(options as DeepSeekProviderOptions);
 
       case "mock":
         return new MockProvider(options as MockProviderOptions);
@@ -56,6 +60,16 @@ export class ProviderFactory {
     options: OpenRouterProviderOptions,
   ): OpenRouterProvider {
     return new OpenRouterProvider(options);
+  }
+
+  /**
+   * Create a DeepSeek provider
+   * @param name Provider name
+   * @param options Provider options
+   * @returns DeepSeek provider
+   */
+  static createDeepSeekProvider(name: string, options: DeepSeekProviderOptions): DeepSeekProvider {
+    return new DeepSeekProvider(options);
   }
 
   /**

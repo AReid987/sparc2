@@ -15,6 +15,9 @@ import {
 } from "../git/gitIntegration.ts";
 import { executeCode } from "../sandbox/codeInterpreter.ts";
 import { indexDiffEntry } from "../vector/vectorStore.ts";
+import { LLMProvider } from "./types.ts";
+import { OpenAIProvider } from "./providers/openai-provider.ts";
+import { OpenRouterProvider } from "./providers/openrouter-provider.ts";
 
 /**
  * File to process interface
@@ -40,6 +43,8 @@ export interface AgentOptions {
   processing?: "sequential" | "parallel" | "concurrent" | "swarm";
   /** Path to the agent configuration file */
   configPath?: string;
+  /** Provider to use for the agent */
+  provider?: LLMProvider;
 }
 
 /**
@@ -61,7 +66,7 @@ export interface ModificationResult {
  * Provides methods for analyzing and modifying code
  */
 export class SPARC2Agent {
-  private openai!: OpenAI; // Using definite assignment assertion
+  private provider: LLMProvider;
   private model: string;
   private mode: "automatic" | "semi" | "manual" | "custom" | "interactive";
   private diffMode: "file" | "function";
@@ -76,27 +81,30 @@ export class SPARC2Agent {
     this.mode = options.mode || "automatic";
     this.diffMode = options.diffMode || "file";
     this.processing = options.processing || "sequential";
+    
+    // Use the provided provider or create a default OpenAI provider
+    if (options.provider) {
+      this.provider = options.provider;
+    } else {
+      // Initialize default provider (OpenAI)
+      const apiKey = Deno.env.get("OPENAI_API_KEY");
+      if (!apiKey) {
+        throw new Error("OPENAI_API_KEY environment variable not set");
+      }
+      this.provider = new OpenAIProvider({ apiKey });
+    }
   }
 
   /**
    * Initialize the agent
    */
   async init(): Promise<void> {
-    // Initialize OpenAI client
-    const apiKey = Deno.env.get("OPENAI_API_KEY");
-    if (!apiKey) {
-      throw new Error("OPENAI_API_KEY environment variable not set");
-    }
-
-    this.openai = new OpenAI({
-      apiKey,
-    });
-
     await logInfo("SPARC2 Agent initialized", {
       model: this.model,
       mode: this.mode,
       diffMode: this.diffMode,
       processing: this.processing,
+      provider: this.provider.getName(),
     });
   }
 
@@ -221,31 +229,24 @@ export class SPARC2Agent {
     // Create prompt
     const prompt = this.createPrompt(task, files);
 
-    // Call OpenAI API
-    const completion = await this.openai.chat.completions.create({
+    // Call LLM provider
+    const response = await this.provider.getChatCompletion([
+      {
+        role: "system",
+        content:
+          "You are a helpful AI assistant that analyzes code and suggests improvements. Provide your analysis and improvements in a structured format.",
+      },
+      {
+        role: "user",
+        content: prompt,
+      },
+    ], {
       model: this.model,
-      messages: [
-        {
-          role: "system",
-          content:
-            "You are a helpful AI assistant that analyzes code and suggests improvements. Provide your analysis and improvements in a structured format.",
-        },
-        {
-          role: "user",
-          content: prompt,
-        },
-      ],
       temperature: 0.2,
     });
 
-    // Extract response
-    const response = completion.choices[0].message.content;
-    if (!response) {
-      throw new Error("No response from OpenAI API");
-    }
-
     // Process response
-    const results = await this.processResponse(response, files);
+    const results = await this.processResponse(response.content, files);
 
     // Log results
     await logInfo(`Completed task: ${task}`, {

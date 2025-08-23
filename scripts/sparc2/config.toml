@@ -1,4 +1,3 @@
-
 [execution]
 mode = "automatic"
 diff_mode = "file"
@@ -13,5 +12,5 @@ checkpoint_enabled = true
 temporal_rollback = true
 
 [models]
-reasoning = "gpt-4o"
+reasoning = "openai/gpt-4o"
 instruct = "openai/o3-mini-high"
