@@ -173,26 +173,32 @@ Create a `.env` file in your project root (you can copy from `.env.example`) or 
 
 # Optional
 - `OPENROUTER_API_KEY`: Your OpenRouter API key (for using OpenRouter models)
-- `DEEPSEEK_API_KEY`: Your DeepSeek API key (for using DeepSeek models)
+- `GROQ_API_KEY`: Your Groq API key (for using Groq models)
+- `ZAI_API_KEY`: Your Z-AI API key (for using Z-AI models)
 - `SPARC2_CONFIG_PATH`: Custom path to your config file
 - `SPARC2_AGENT_CONFIG_PATH`: Custom path to your agent config file
 - `NPM_TOKEN`: Your NPM token (only needed when publishing to npm)
 - `MCP_SECRET_KEY`: Secret key for MCP server authentication
 ```
 
-## Using Free Models
+## Using Free Tier Models
 
-If you don't have access to paid models like Anthropic's Claude, SPARC2 can be configured to use free models:
+If you don't have access to paid models like Anthropic's Claude, SPARC2 can be configured to use free tier models:
 
-1. **DeepSeek Models** (Free): DeepSeek provides free access to their coding models
-   - Get a free API key at: https://www.deepseek.com/
-   - Set `DEEPSEEK_API_KEY` in your `.env` file
-   - Run `./scripts/sparc2/setup-free-models.sh` to configure SPARC2 to use DeepSeek models
-
-2. **OpenRouter Models** (Free tier available): OpenRouter provides access to many models with a free tier
+1. **OpenRouter Models** (Free tier): OpenRouter provides access to many models with a free tier
    - Get a free API key at: https://openrouter.ai/
    - Set `OPENROUTER_API_KEY` in your `.env` file
    - SPARC2 is pre-configured to use OpenRouter models in the default configuration
+
+2. **Groq Models** (Free tier): Groq provides a generous free tier for their Llama models
+   - Get a free API key at: https://console.groq.com/
+   - Set `GROQ_API_KEY` in your `.env` file
+
+3. **Z-AI Models** (Free tier): Z-AI provides free access to GLM models
+   - Get a free API key at: https://z-api.io/
+   - Set `ZAI_API_KEY` in your `.env` file
+
+Run `./scripts/sparc2/setup-free-models.sh` to configure SPARC2 to use free tier models.
 
 ## MCP Server
 

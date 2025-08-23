@@ -1,53 +1,51 @@
 /**
- * DeepSeek Provider
- * Implementation of the LLM provider interface for DeepSeek
+ * Z-AI Provider
+ * Implementation of the LLM provider interface for Z-AI (GLM models)
  */
 
 import { ChatCompletionOptions, ChatMessage, CompletionOptions, LLMProvider } from "../types.ts";
 import { logMessage } from "../../logger.ts";
 
 /**
- * DeepSeek provider options
+ * Z-AI provider options
  */
-export interface DeepSeekProviderOptions {
+export interface ZAIProviderOptions {
   apiKeyEnv?: string;
   apiKey?: string;
   defaultModel?: string;
-  baseURL?: string;
 }
 
 /**
- * DeepSeek provider implementation
+ * Z-AI provider implementation
  */
-export class DeepSeekProvider implements LLMProvider {
+export class ZAIProvider implements LLMProvider {
   private apiKey: string;
   private defaultModel: string;
-  private baseURL: string;
+  private baseURL: string = "https://api.z-api.io/v1";
 
   /**
-   * Create a new DeepSeek provider
+   * Create a new Z-AI provider
    * @param options Provider options
    */
-  constructor(options: DeepSeekProviderOptions) {
+  constructor(options: ZAIProviderOptions) {
     // Get API key from environment variable or options
-    const apiKey = Deno.env.get(options.apiKeyEnv || "DEEPSEEK_API_KEY") || options.apiKey;
+    const apiKey = Deno.env.get(options.apiKeyEnv || "ZAI_API_KEY") || options.apiKey;
 
     if (!apiKey) {
       throw new Error(
-        `API key not found for DeepSeek provider (${options.apiKeyEnv || "DEEPSEEK_API_KEY"})`,
+        `API key not found for Z-AI provider (${options.apiKeyEnv || "ZAI_API_KEY"})`,
       );
     }
 
     this.apiKey = apiKey;
-    this.defaultModel = options.defaultModel || "deepseek-chat";
-    this.baseURL = options.baseURL || "https://api.deepseek.com/v1";
+    this.defaultModel = options.defaultModel || "GLM-4.5-flash";
   }
 
   /**
    * Get the provider name
    */
   getName(): string {
-    return "deepseek";
+    return "zai";
   }
 
   /**
@@ -76,13 +74,13 @@ export class DeepSeekProvider implements LLMProvider {
       });
 
       if (!response.ok) {
-        const error = await response.json();
-        throw new Error(`DeepSeek API error: ${error.error?.message || response.statusText}`);
+        const errorText = await response.text();
+        throw new Error(`Z-AI API error: ${response.status} ${response.statusText} - ${errorText}`);
       }
 
       const data = await response.json();
 
-      await logMessage("info", "DeepSeek completion received", {
+      await logMessage("info", "Z-AI completion received", {
         model,
         promptLength: prompt.length,
       });
@@ -90,7 +88,7 @@ export class DeepSeekProvider implements LLMProvider {
       return data.choices[0]?.text || "";
     } catch (error: unknown) {
       const errorMessage = error instanceof Error ? error.message : String(error);
-      await logMessage("error", "DeepSeek completion error", { error: errorMessage });
+      await logMessage("error", "Z-AI completion error", { error: errorMessage });
       throw error;
     }
   }
@@ -134,13 +132,13 @@ export class DeepSeekProvider implements LLMProvider {
       });
 
       if (!response.ok) {
-        const error = await response.json();
-        throw new Error(`DeepSeek API error: ${error.error?.message || response.statusText}`);
+        const errorText = await response.text();
+        throw new Error(`Z-AI API error: ${response.status} ${response.statusText} - ${errorText}`);
       }
 
       const data = await response.json();
 
-      await logMessage("info", "DeepSeek chat completion received", {
+      await logMessage("info", "Z-AI chat completion received", {
         model,
         messageCount: messages.length,
       });
@@ -152,7 +150,7 @@ export class DeepSeekProvider implements LLMProvider {
       };
     } catch (error: unknown) {
       const errorMessage = error instanceof Error ? error.message : String(error);
-      await logMessage("error", "DeepSeek chat completion error", { error: errorMessage });
+      await logMessage("error", "Z-AI chat completion error", { error: errorMessage });
       throw error;
     }
   }

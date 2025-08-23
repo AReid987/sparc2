@@ -68,8 +68,24 @@ function processAgentConfig(config: RawAgentConfig): AgentConfig {
         });
         break;
 
-      case "deepseek":
-        providers[name] = ProviderFactory.createDeepSeekProvider(name, {
+      case "generic-openai":
+        providers[name] = ProviderFactory.createGenericOpenAIProvider(name, {
+          apiKeyEnv: providerConfig.api_key_env,
+          defaultModel: providerConfig.default_model,
+          baseURL: providerConfig.base_url,
+          providerName: providerConfig.provider_name,
+        });
+        break;
+
+      case "groq":
+        providers[name] = ProviderFactory.createGroqProvider(name, {
+          apiKeyEnv: providerConfig.api_key_env,
+          defaultModel: providerConfig.default_model,
+        });
+        break;
+
+      case "zai":
+        providers[name] = ProviderFactory.createZAIProvider(name, {
           apiKeyEnv: providerConfig.api_key_env,
           defaultModel: providerConfig.default_model,
         });

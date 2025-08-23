@@ -7,7 +7,9 @@ import { LLMProvider } from "../types.ts";
 import { MockProvider, MockProviderOptions } from "./mock-provider.ts";
 import { OpenAIProvider, OpenAIProviderOptions } from "./openai-provider.ts";
 import { OpenRouterProvider, OpenRouterProviderOptions } from "./openrouter-provider.ts";
-import { DeepSeekProvider, DeepSeekProviderOptions } from "./deepseek-provider.ts";
+import { GenericOpenAIProvider, GenericOpenAIProviderOptions } from "./generic-openai-provider.ts";
+import { GroqProvider, GroqProviderOptions } from "./groq-provider.ts";
+import { ZAIProvider, ZAIProviderOptions } from "./zai-provider.ts";
 
 /**
  * Provider factory
@@ -28,8 +30,14 @@ export class ProviderFactory {
       case "openrouter":
         return new OpenRouterProvider(options as OpenRouterProviderOptions);
 
-      case "deepseek":
-        return new DeepSeekProvider(options as DeepSeekProviderOptions);
+      case "generic-openai":
+        return new GenericOpenAIProvider(options as GenericOpenAIProviderOptions);
+
+      case "groq":
+        return new GroqProvider(options as GroqProviderOptions);
+
+      case "zai":
+        return new ZAIProvider(options as ZAIProviderOptions);
 
       case "mock":
         return new MockProvider(options as MockProviderOptions);
@@ -63,13 +71,33 @@ export class ProviderFactory {
   }
 
   /**
-   * Create a DeepSeek provider
+   * Create a Generic OpenAI provider
    * @param name Provider name
    * @param options Provider options
-   * @returns DeepSeek provider
+   * @returns Generic OpenAI provider
    */
-  static createDeepSeekProvider(name: string, options: DeepSeekProviderOptions): DeepSeekProvider {
-    return new DeepSeekProvider(options);
+  static createGenericOpenAIProvider(name: string, options: GenericOpenAIProviderOptions): GenericOpenAIProvider {
+    return new GenericOpenAIProvider(options);
+  }
+
+  /**
+   * Create a Groq provider
+   * @param name Provider name
+   * @param options Provider options
+   * @returns Groq provider
+   */
+  static createGroqProvider(name: string, options: GroqProviderOptions): GroqProvider {
+    return new GroqProvider(options);
+  }
+
+  /**
+   * Create a Z-AI provider
+   * @param name Provider name
+   * @param options Provider options
+   * @returns Z-AI provider
+   */
+  static createZAIProvider(name: string, options: ZAIProviderOptions): ZAIProvider {
+    return new ZAIProvider(options);
   }
 
   /**

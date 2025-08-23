@@ -1,4 +1,4 @@
-# SPARC2 Agent Configuration
+# SPARC2 Agent Configuration - Free Tier Providers
 
 [agent]
 name = "SPARC2 Agent"
@@ -6,15 +6,23 @@ description = "An autonomous agent for code analysis and modification"
 default_flow = "analyze_and_modify"
 
 [providers]
-  [providers.deepseek]
-  type = "deepseek"
-  api_key_env = "DEEPSEEK_API_KEY"
-  default_model = "deepseek-chat"
+  # OpenRouter provider (has free tier)
+  [providers.openrouter]
+  type = "openrouter"
+  api_key_env = "OPENROUTER_API_KEY"
+  default_model = "openai/gpt-4o"
   
-  [providers.deepseek_coder]
-  type = "deepseek"
-  api_key_env = "DEEPSEEK_API_KEY"
-  default_model = "deepseek-coder"
+  # Groq provider (has generous free tier)
+  [providers.groq]
+  type = "groq"
+  api_key_env = "GROQ_API_KEY"
+  default_model = "llama3-8b-8192"
+  
+  # Z-AI provider (has GLM-4.5-flash free model)
+  [providers.zai]
+  type = "zai"
+  api_key_env = "ZAI_API_KEY"
+  default_model = "GLM-4.5-flash"
 
 [flows]
   [flows.analyze_and_modify]
@@ -22,8 +30,8 @@ default_flow = "analyze_and_modify"
   
   [flows.analyze_and_modify.steps]
     [flows.analyze_and_modify.steps.analyze]
-    provider = "deepseek"
-    model = "${providers.deepseek.default_model}"
+    provider = "openrouter"
+    model = "${providers.openrouter.default_model}"
     description = "Analyze code for issues and improvements"
     system_prompt = """
     You are a code analysis expert. Analyze the provided code and identify:
@@ -36,8 +44,8 @@ default_flow = "analyze_and_modify"
     """
     
     [flows.analyze_and_modify.steps.plan]
-    provider = "deepseek"
-    model = "${providers.deepseek.default_model}"
+    provider = "groq"
+    model = "${providers.groq.default_model}"
     description = "Plan modifications based on analysis"
     system_prompt = """
     You are a software architect. Based on the code analysis, create a plan for modifications that will address the identified issues.
@@ -51,8 +59,8 @@ default_flow = "analyze_and_modify"
     """
     
     [flows.analyze_and_modify.steps.modify]
-    provider = "deepseek_coder"
-    model = "${providers.deepseek_coder.default_model}"
+    provider = "zai"
+    model = "${providers.zai.default_model}"
     description = "Implement the planned modifications to the code"
     system_prompt = """
     You are a code modification expert. Implement the planned modifications to the code.

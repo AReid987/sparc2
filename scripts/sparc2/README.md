@@ -171,7 +171,8 @@ Create a `.env` file in your project root (you can copy from `.env.example`) or 
 
 # Optional
 - `OPENROUTER_API_KEY`: Your OpenRouter API key (for using OpenRouter models)
-- `DEEPSEEK_API_KEY`: Your DeepSeek API key (for using DeepSeek models)
+- `GROQ_API_KEY`: Your Groq API key (for using Groq models)
+- `ZAI_API_KEY`: Your Z-AI API key (for using Z-AI models)
 - `SPARC2_CONFIG_PATH`: Custom path to your config file
 - `SPARC2_AGENT_CONFIG_PATH`: Custom path to your agent config file
 - `NPM_TOKEN`: Your NPM token (only needed when publishing to npm)
