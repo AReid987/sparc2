@@ -168,11 +168,11 @@ Create a `.env` file in your project root (you can copy from `.env.example`) or 
 
 ```
 # Required
-- `OPENAI_API_KEY`: Your OpenAI API key (if using OpenAI models)
 - `E2B_API_KEY`: Your E2B API key
 
-# Optional
-- `OPENROUTER_API_KEY`: Your OpenRouter API key (for using OpenRouter models)
+# Optional (at least one is required for LLM functionality)
+- `OPENROUTER_API_KEY`: Your OpenRouter API key (recommended, free tier available)
+- `OPENAI_API_KEY`: Your OpenAI API key (if using OpenAI models)
 - `GROQ_API_KEY`: Your Groq API key (for using Groq models)
 - `ZAI_API_KEY`: Your Z-AI API key (for using Z-AI models)
 - `SPARC2_CONFIG_PATH`: Custom path to your config file
@@ -188,7 +188,7 @@ If you don't have access to paid models like Anthropic's Claude, SPARC2 can be c
 1. **OpenRouter Models** (Free tier): OpenRouter provides access to many models with a free tier
    - Get a free API key at: https://openrouter.ai/
    - Set `OPENROUTER_API_KEY` in your `.env` file
-   - SPARC2 is pre-configured to use OpenRouter models in the default configuration
+   - SPARC2 now uses OpenRouter as the default provider
 
 2. **Groq Models** (Free tier): Groq provides a generous free tier for their Llama models
    - Get a free API key at: https://console.groq.com/

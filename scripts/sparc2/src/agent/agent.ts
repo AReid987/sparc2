@@ -18,6 +18,7 @@ import { indexDiffEntry } from "../vector/vectorStore.ts";
 import { LLMProvider } from "./types.ts";
 import { OpenAIProvider } from "./providers/openai-provider.ts";
 import { OpenRouterProvider } from "./providers/openrouter-provider.ts";
+import { GenericOpenAIProvider } from "./providers/generic-openai-provider.ts";
 
 /**
  * File to process interface
@@ -77,21 +78,27 @@ export class SPARC2Agent {
    * @param options Agent options
    */
   constructor(options: AgentOptions = {}) {
-    this.model = options.model || "gpt-4o";
+    this.model = options.model || "openai/gpt-4o";
     this.mode = options.mode || "automatic";
     this.diffMode = options.diffMode || "file";
     this.processing = options.processing || "sequential";
     
-    // Use the provided provider or create a default OpenAI provider
+    // Use the provided provider or create a default provider
     if (options.provider) {
       this.provider = options.provider;
     } else {
-      // Initialize default provider (OpenAI)
-      const apiKey = Deno.env.get("OPENAI_API_KEY");
-      if (!apiKey) {
-        throw new Error("OPENAI_API_KEY environment variable not set");
+      // Try to initialize OpenRouter provider as default (free tier)
+      const openRouterApiKey = Deno.env.get("OPENROUTER_API_KEY");
+      if (openRouterApiKey) {
+        this.provider = new OpenRouterProvider({ apiKey: openRouterApiKey });
+      } else {
+        // Fallback to OpenAI provider
+        const openaiApiKey = Deno.env.get("OPENAI_API_KEY");
+        if (!openaiApiKey) {
+          throw new Error("Either OPENROUTER_API_KEY or OPENAI_API_KEY environment variable must be set");
+        }
+        this.provider = new OpenAIProvider({ apiKey: openaiApiKey });
       }
-      this.provider = new OpenAIProvider({ apiKey });
     }
   }
 
