@@ -18,7 +18,9 @@ import { indexDiffEntry } from "../vector/vectorStore.ts";
 import { LLMProvider } from "./types.ts";
 import { OpenAIProvider } from "./providers/openai-provider.ts";
 import { OpenRouterProvider } from "./providers/openrouter-provider.ts";
-import { GenericOpenAIProvider } from "./providers/generic-openai-provider.ts";
+import { GroqProvider } from "./providers/groq-provider.ts";
+import { ZAIProvider } from "./providers/zai-provider.ts";
+import { MockProvider } from "./providers/mock-provider.ts";
 
 /**
  * File to process interface
@@ -46,6 +48,8 @@ export interface AgentOptions {
   configPath?: string;
   /** Provider to use for the agent */
   provider?: LLMProvider;
+  /** Provider type to use for the agent */
+  providerType?: "openai" | "openrouter" | "groq" | "zai";
 }
 
 /**
@@ -86,6 +90,51 @@ export class SPARC2Agent {
     // Use the provided provider or create a default provider
     if (options.provider) {
       this.provider = options.provider;
+    } else if (options.providerType) {
+      // Use the specified provider type
+      switch (options.providerType) {
+        case "openai":
+          const openaiApiKey = Deno.env.get("OPENAI_API_KEY");
+          if (!openaiApiKey) {
+            throw new Error("OPENAI_API_KEY environment variable not set");
+          }
+          this.provider = new OpenAIProvider({ apiKey: openaiApiKey });
+          break;
+          
+        case "openrouter":
+          const openRouterApiKey = Deno.env.get("OPENROUTER_API_KEY");
+          if (!openRouterApiKey) {
+            throw new Error("OPENROUTER_API_KEY environment variable not set");
+          }
+          this.provider = new OpenRouterProvider({ apiKey: openRouterApiKey });
+          break;
+          
+        case "groq":
+          const groqApiKey = Deno.env.get("GROQ_API_KEY");
+          if (!groqApiKey) {
+            throw new Error("GROQ_API_KEY environment variable not set");
+          }
+          this.provider = new GroqProvider({ apiKey: groqApiKey });
+          break;
+          
+        case "zai":
+          const zaiApiKey = Deno.env.get("ZAI_API_KEY");
+          if (!zaiApiKey) {
+            throw new Error("ZAI_API_KEY environment variable not set");
+          }
+          this.provider = new ZAIProvider({ apiKey: zaiApiKey });
+          break;
+          
+        case "mock":
+          this.provider = new MockProvider({ 
+            defaultModel: options.model || "mock-model",
+            mockResponses: {}
+          });
+          break;
+          
+        default:
+          throw new Error(`Unknown provider type: ${options.providerType}`);
+      }
     } else {
       // Try to initialize OpenRouter provider as default (free tier)
       const openRouterApiKey = Deno.env.get("OPENROUTER_API_KEY");

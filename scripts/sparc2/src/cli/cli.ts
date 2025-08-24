@@ -103,6 +103,7 @@ async function analyzeCommand(
       mode: options.mode,
       diffMode: options["diff-mode"],
       processing: options.processing,
+      providerType: options.provider,
     });
     await agent.init();
 
@@ -157,6 +158,7 @@ async function modifyCommand(
       mode: options.mode,
       diffMode: options["diff-mode"],
       processing: options.processing,
+      providerType: options.provider,
     });
     await agent.init();
 
@@ -544,6 +546,11 @@ const commands: Command[] = [
         description: "Processing mode (parallel, sequential, concurrent, swarm)",
         type: "string",
       },
+      {
+        name: "provider",
+        description: "Provider to use (openai, openrouter, groq, zai)",
+        type: "string",
+      },
     ],
     action: analyzeCommand,
   },
@@ -582,6 +589,11 @@ const commands: Command[] = [
       {
         name: "processing",
         description: "Processing mode (parallel, sequential, concurrent, swarm)",
+        type: "string",
+      },
+      {
+        name: "provider",
+        description: "Provider to use (openai, openrouter, groq, zai)",
         type: "string",
       },
     ],
