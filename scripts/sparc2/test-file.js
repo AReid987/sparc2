@@ -9,12 +9,14 @@ function add(a, b) {
   return a + b;
 }
 
-// Intentional bug: This function doesn't handle edge cases
+// Improved function to test with error handling
 function divide(a, b) {
+  if (b === 0) {
+    throw new Error("Cannot divide by zero!");
+  }
   return a / b;
 }
 
 console.log("2 + 3 =", add(2, 3));
 console.log("10 / 2 =", divide(10, 2));
-// This will cause an error: division by zero
-console.log("10 / 0 =", divide(10, 0));
+console.log("10 / 0 =", divide(10, 0)); // This will throw an error
