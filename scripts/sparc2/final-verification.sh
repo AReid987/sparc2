@@ -34,12 +34,17 @@ else
   echo "At least one free tier provider API key is set"
 fi
 
+# Debug: Show the first 10 characters of the OpenRouter API key
+if [ -n "$OPENROUTER_API_KEY" ]; then
+  echo "OpenRouter API key is set (first 10 chars): ${OPENROUTER_API_KEY:0:10}"
+fi
+
 # Test the analyze command with our test file
 echo "Testing SPARC2 analyze command..."
-echo "Running: deno run --allow-read --allow-env src/cli/cli.ts analyze --files test-file.js"
+echo "Running: deno run --allow-read --allow-env --allow-run --allow-net src/cli/cli.ts analyze --files test-file.js"
 
 # Run the analyze command
-deno run --allow-read --allow-env src/cli/cli.ts analyze --files test-file.js
+deno run --allow-read --allow-env --allow-run --allow-net src/cli/cli.ts analyze --files test-file.js
 
 echo "Final verification completed."
 echo "If you see analysis results above, SPARC2 is properly configured and working with free tier providers."
